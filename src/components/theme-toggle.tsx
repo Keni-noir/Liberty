@@ -1,11 +1,9 @@
 "use client";
 export function ThemeToggle() {
-  function toggle() {
-    const isDark = document.documentElement.classList.toggle("dark");
-    try {
-      localStorage.setItem("theme", isDark ? "dark" : "light");
-    } catch {}
-  }
+   function toggle() {
+  const isDark = document.documentElement.classList.toggle("dark");
+  document.cookie = `theme=${isDark ? "dark" : "light"}; path=/; max-age=31536000; SameSite=Lax`;
+}
 
   return (
     <button
