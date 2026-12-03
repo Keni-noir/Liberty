@@ -1,26 +1,43 @@
 @import "tailwindcss";
 
+/* Lets us switch to dark mode by putting class="dark" on <html> */
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
   --background: #ffffff;
-  --foreground: #171717;
+  --foreground: #0f172a;
+  --surface: #f8fafc;
+  --muted: #475569;
+  --border: #e2e8f0;
+  --accent: #0369a1;       /* sky-700: text and buttons, 5.9:1 on white */
+  --accent-fill: #0284c7;  /* sky-600: icons and fills only */
+}
+
+.dark {
+  color-scheme: dark;
+  --background: #060b1a;   /* Ink 950 */
+  --foreground: #e2e8f0;
+  --surface: rgb(255 255 255 / 0.04);  /* the "glass" layer */
+  --muted: #94a3b8;
+  --border: rgb(255 255 255 / 0.1);
+  --accent: #7dd3fc;       /* sky-300: readable on dark */
+  --accent-fill: #38bdf8;
 }
 
 @theme inline {
+  --font-sans: var(--font-jakarta);
+  --font-display: var(--font-fraunces);
+
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-surface: var(--surface);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-accent: var(--accent);
+  --color-accent-fill: var(--accent-fill);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
 }
