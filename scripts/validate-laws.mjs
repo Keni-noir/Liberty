@@ -8,6 +8,7 @@ const DIR = "src/data/laws";
 // Facts we know about specific laws. A wrong count means something was lost or added.
 const KNOWN = {
   "frsc-act-2007": { sections: 31, tableRows: { "Second Schedule": 37 } },
+  "foi-act-2011": { sections: 32, tableRows: {} },
 };
 
 const problems = [];

@@ -58,11 +58,7 @@ for (const file of readdirSync(DIR).filter((f) => f.endsWith(".json"))) {
   check(error, `saving ${law.slug}`);
   const lawId = data.id;
 
-  // 2. Clear the old sections and schedules so a re-run never duplicates
-  check((await supabase.from("sections").delete().eq("law_id", lawId)).error, "clearing sections");
-  check((await supabase.from("schedules").delete().eq("law_id", lawId)).error, "clearing schedules");
-
-  // 3. Sections, in order, each remembering its Part
+  // 2. Build the section rows (a plain list, nothing sent yet)
   let position = 0;
   const sectionRows = law.parts.flatMap((part) =>
     part.sections.map((s) => ({
@@ -76,9 +72,30 @@ for (const file of readdirSync(DIR).filter((f) => f.endsWith(".json"))) {
       body: flatten(s.provisions),
     }))
   );
-  check((await supabase.from("sections").insert(sectionRows)).error, "inserting sections");
 
-  // 4. Schedules
+  // 3. Send them: update existing sections, insert new ones
+  check(
+    (await supabase.from("sections").upsert(sectionRows, { onConflict: "law_id,number" })).error,
+    "saving sections"
+  );
+
+  // 4. Remove sections that are no longer in the JSON
+  const { data: existing, error: listError } = await supabase
+    .from("sections")
+    .select("number")
+    .eq("law_id", lawId);
+  check(listError, "listing sections");
+
+  const keep = new Set(sectionRows.map((r) => r.number));
+  const stale = existing.map((r) => r.number).filter((n) => !keep.has(n));
+  if (stale.length > 0) {
+    check(
+      (await supabase.from("sections").delete().eq("law_id", lawId).in("number", stale)).error,
+      "removing old sections"
+    );
+  }
+
+  // 5. Schedules: build, send, then remove any beyond the JSON's count
   const scheduleRows = law.schedules.map((sch, i) => ({
     law_id: lawId,
     position: i,
@@ -91,7 +108,14 @@ for (const file of readdirSync(DIR).filter((f) => f.endsWith(".json"))) {
         ? sch.provisions
         : { columns: sch.columns, rows: sch.rows },
   }));
-  check((await supabase.from("schedules").insert(scheduleRows)).error, "inserting schedules");
+  check(
+    (await supabase.from("schedules").upsert(scheduleRows, { onConflict: "law_id,position" })).error,
+    "saving schedules"
+  );
+  check(
+    (await supabase.from("schedules").delete().eq("law_id", lawId).gte("position", scheduleRows.length)).error,
+    "removing old schedules"
+  );
 
   console.log(`${law.slug}: ${sectionRows.length} sections, ${scheduleRows.length} schedules imported`);
 }

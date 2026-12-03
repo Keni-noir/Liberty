@@ -16,9 +16,8 @@ export type Section = {
 };
 
 export type Part = {
-  /** Roman numeral, e.g. "I" */
-  number: string;
-  title: string;
+  number: string | null;
+  title: string | null;
   sections: Section[];
 };
 
