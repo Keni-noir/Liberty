@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "laws:validate": "node scripts/validate-laws.mjs"
+    "laws:validate": "node scripts/validate-laws.mjs",
+    "laws:import": "npm run laws:validate && node --env-file=.env.local scripts/import-laws.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
