@@ -1,5 +1,6 @@
 import { supabase } from "@/lib/supabase";
 import { fetchWithRetry } from "@/lib/fetch-retry";
+import { rewriteQuestion } from "@/lib/rewrite-question";
 
 export type MeaningResult = {
   law_slug: string;
@@ -34,7 +35,8 @@ async function embedQuestion(question: string): Promise<number[]> {
   return res.json();
 }
 
-export async function searchByMeaning(
+// One search with one wording (this is your old searchByMeaning, renamed)
+async function searchOnce(
   question: string,
   limit = 8
 ): Promise<MeaningResult[]> {
@@ -48,4 +50,19 @@ export async function searchByMeaning(
   });
   if (error) throw new Error(error.message);
   return (data as MeaningResult[]).filter((r) => r.similarity >= MIN_SIMILARITY);
+}
+
+// Search with the user's own words first. Only if nothing clears the floor,
+// ask the AI to restate the question in legal wording and try once more.
+export async function searchByMeaning(
+  question: string,
+  limit = 8
+): Promise<MeaningResult[]> {
+  const first = await searchOnce(question, limit);
+  if (first.length > 0) return first;
+
+  const rewritten = await rewriteQuestion(question);
+  if (!rewritten) return first;
+
+  return searchOnce(rewritten, limit);
 }
