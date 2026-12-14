@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { searchSections } from "@/lib/search";
 import { searchByMeaning, type MeaningResult } from "@/lib/semantic-search";
+import { ExplainBox } from "@/components/explain-box";
 
 // The database wraps matching words in **. Split on that marker:
 // odd-numbered pieces are the highlighted ones.
@@ -149,6 +150,7 @@ export default async function SearchPage({
             suggestions, not answers: read the section to check, and this is
             legal information, not legal advice.
           </p>
+          <ExplainBox key={query} question={query} />
           <ul className="mt-4 space-y-4">
             {meaningResults.map((r) => (
               <li key={`${r.law_slug}-${r.section_number}`}>

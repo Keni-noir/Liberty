@@ -6,7 +6,8 @@ export async function GET(request: Request) {
   try {
     const results = await searchByMeaning(q);
     return NextResponse.json({ query: q, count: results.length, results });
-  } catch {
+  } catch (err) {
+    console.error("meaning search route failed:", err);
     return NextResponse.json(
       { error: "Search is unavailable right now." },
       { status: 502 }

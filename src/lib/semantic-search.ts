@@ -1,4 +1,5 @@
 import { supabase } from "@/lib/supabase";
+import { fetchWithRetry } from "@/lib/fetch-retry";
 
 export type MeaningResult = {
   law_slug: string;
@@ -16,7 +17,7 @@ export const MIN_SIMILARITY = 0.85;
 
 // Turn the question into 384 numbers, using the same model that embedded the laws
 async function embedQuestion(question: string): Promise<number[]> {
-  const res = await fetch(
+  const res = await fetchWithRetry(
     `${process.env.NEXT_PUBLIC_SUPABASE_URL}/functions/v1/embed`,
     {
       method: "POST",
